@@ -16,6 +16,7 @@ FONT_B, FONT_R = 'C:/Windows/Fonts/segoeuib.ttf', 'C:/Windows/Fonts/segoeui.ttf'
 ap = argparse.ArgumentParser()
 ap.add_argument('--ide', help='optional real JetBrains screen recording to insert before the end card')
 ap.add_argument('--ide-caption', default='Built and debugged in WebStorm with Junie.')
+ap.add_argument('--ide-cuts', help='"start-end=caption|..." cuts from the IDE recording')
 args = ap.parse_args()
 
 marks = json.loads((RAW / 'marks.json').read_text())
@@ -57,7 +58,7 @@ def card(lines, dur):
 
 def shot(start, end, caption, src='pilot.webm'):
     name = f'c{len(clips)}.mp4'
-    f = (f"scale={GW}:{GH}:flags=lanczos,pad={W}:{H}:(ow-iw)/2:14:color={BAND},"
+    f = ("crop='min(iw,ih*16/9)':'min(ih,iw*9/16)'," if src == 'ide.mp4' else '') + (f"scale={GW}:{GH}:flags=lanczos,pad={W}:{H}:(ow-iw)/2:14:color={BAND},"
          + draw(caption, 40, H - 98) + ",fade=in:0:6")
     ff('-ss', str(start), '-to', str(end), '-i', src, '-vf', f, *ENC, name)
     clips.append(name)
@@ -90,8 +91,13 @@ duel(du + 0.5, du + 18.5, 'The echo replays the previous flight’s real inputs.
 shot(du + 37, du + 47, 'No passive points: an idle run scores 0 and never replaces the echo.')
 if args.ide:
     shutil.copy(args.ide, work / 'ide.mp4')
-    shot(0, float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
-                                            'csv=p=0', 'ide.mp4'], cwd=work)), args.ide_caption, 'ide.mp4')
+    if args.ide_cuts:  # "start-end=caption|start-end=caption", seconds into the real IDE recording
+        for cut in args.ide_cuts.split('|'):
+            span, caption = cut.split('=', 1); a, b = span.split('-')
+            shot(float(a), float(b), caption, 'ide.mp4')
+    else:
+        shot(0, float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
+                                                'csv=p=0', 'ide.mp4'], cwd=work)), args.ide_caption, 'ide.mp4')
 card([('PLAY IT IN THE BROWSER', 40, 300, 'b.ttf', '0xdafa67'), ('ranggaoscar.github.io/slipstream-60', 64, 360),
       ('OPEN SOURCE  ·  MIT', 40, 520, 'b.ttf', '0xdafa67'), ('github.com/ranggaoscar/slipstream-60', 64, 580),
       ('Three.js  ·  original Blender aircraft  ·  no accounts, no network at runtime', 34, 760, 'r.ttf', '0x9fb4d3')], 7)

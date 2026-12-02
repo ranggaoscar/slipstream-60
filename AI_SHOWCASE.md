@@ -23,13 +23,11 @@ For each session record tool and date, the exact task, one agent proposal accept
 - Published the repository with a GitHub Actions workflow that runs `npm test` before every GitHub Pages deploy. Ran the full QA suite against the public URL: 59.99 s round, echo replay identical (22,560), idle run 0, 0 external requests, 0 browser errors. Made the QA asset check base-path aware so it works under `/slipstream-60/`.
 - Cut the demo video from the real QA recording with `tools/make_demo_video.py` (no staged gameplay).
 
-## WebStorm + Junie session — to be completed
+## 2026-12-02 — WebStorm + JetBrains Air + Junie session
 
-Planned task and prompt: [docs/JUNIE_SESSION.md](docs/JUNIE_SESSION.md). Nothing below is claimed until it has happened.
-
-- Date / tool versions:
-- Prompt given to Junie:
-- Proposal accepted (and why):
-- Proposal changed or rejected (and why):
-- IDE verification (test run, debugger, build):
-- Commit:
+- **Tools:** WebStorm 2026.3.0.1 (trial), JetBrains Air with the Junie agent on the free "Junie Lite" JetBrains AI workspace. Screen-recorded (about 14 minutes); a cut is in the demo video.
+- **Task:** arcade controller support, a real booth gap (the game read only keyboard and on-screen buttons). Prompt: [docs/JUNIE_SESSION.md](docs/JUNIE_SESSION.md).
+- **Junie's first turn (3 min 48 s):** added a pure `readSteer()` in `src/gamepad.js` (D-pad 14/15 or left stick, deadzone, one lane step per press, re-arm at centre), polled it in the existing animation frame in `src/main.js`, made A/Start press Start/Next pilot on the rising edge only and never while the nickname field has focus, added `tests/gamepad.test.mjs`, updated `package.json` and the README. Junie ran the tests itself: 21 pass, build OK. **Accepted.**
+- **Changed after human review:** the first version let a single A press on the result screen trigger "Next pilot" immediately, so a pilot still holding or mashing the controller could skip saving their score. Asked Junie for a 1.5 s guard on controller activation after the run ends (keyboard/mouse unchanged) with a testable helper. Junie added `isResultActivationReady()`, kept sampling button edges during the delay so a held press cannot fire later, and a boundary test: 22 pass.
+- **IDE verification:** set a breakpoint in `readSteer` and ran `tests/gamepad.test.mjs` under the WebStorm debugger; it stopped with `axes = [0.49]`, the just-below-deadzone case that must not move a lane. Committed and pushed from WebStorm's commit tool window (commit `0132f1b`). The IDE's pre-commit code analysis reported 21 style warnings and no errors; independently re-ran `npm test` (22/22) and `npm run build` (OK), and the GitHub Actions test-and-deploy run passed.
+- **Not verified:** no physical gamepad was connected during this session; controller behaviour is covered by unit tests on the input mapping only.
