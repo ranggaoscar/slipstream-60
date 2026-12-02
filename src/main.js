@@ -4,6 +4,7 @@ import '@fontsource-variable/space-grotesk/wght.css';
 import './style.css';
 import './whitepass.css';
 import { ACTS, DURATION, Run, actAt, multiplier } from './game.js';
+import { isResultActivationReady, readSteer } from './gamepad.js';
 import { BOARD_KEY, dayKey, readScores, rankToday, saveScore } from './leaderboard.js';
 import { captureEcho, dailySeed, EchoRace, readEcho, saveEcho } from './echo.js';
 import { uplink, downlink } from './telemetry.js';
@@ -66,6 +67,8 @@ function gapText(delta) {return delta===0?'Level with echo':`${format(Math.abs(d
 async function startArcade() {
   const arcade = $('arcade');
   let phase='lobby',run=null,track,echo=null,feedbackAt=0,startedDate,flightDay,latest=readEcho(storage,dayKey()),memoryOnly=false,lastLink=-Infinity;
+  let gamepadState = null;
+  let resultEndedAt = null;
   const send=uplink(), strips=Array.from($('navigator').querySelector('.lane-strip').children),names=['Left','Centre','Right'];
   $('lobby-echo').textContent=latest?'The last pilot’s flight echo is waiting.':'Your flight can set the line for the next pilot.';
   function link(){send({phase,score:run?.score??0,gates:run?.gates??0,left:Math.ceil(DURATION-(run?.elapsed??0)),lane:run?.lane??0,target:run?.course[run.index]?.lane??null,gap:echo?run.score-echo.run.score:null});}
@@ -112,6 +115,7 @@ async function startArcade() {
     const rival=(memoryOnly?memory:null)??readEcho(storage,flightDay)??memory;
     echo=rival?new EchoRace(rival):null;
     run = new Run(performance.now(), dailySeed(flightDay));
+    resultEndedAt = null;
     arcade.dataset.seed=String(run.seed);feedbackAt=0;lastLink=-Infinity;
     $('pilot').value = '';
     $('score-form').hidden = false;
@@ -121,7 +125,8 @@ async function startArcade() {
     arcade.dataset.feedback = '';
     paintStats(); view('run'); audio.play('start');
   }
-  function complete() {
+  function complete(now) {
+    resultEndedAt = now;
     $('final-score').textContent = format(run.score);
     $('stats').textContent = `${run.gates} signals delivered · ${run.clean} clean lines · ${run.blockers} barriers hit`;
     $('splits').replaceChildren(...run.sectors.map((n,i)=>{const d=document.createElement('div'),label=document.createElement('span'),value=document.createElement('b');label.textContent=ACTS[i];value.textContent=(n>0?'+':'')+format(n);d.append(label,value);return d;}));
@@ -151,7 +156,7 @@ async function startArcade() {
     paintStats();
     if(now-lastLink>250){link();lastLink=now;}
     audio.drive(!document.hidden,actAt(run.elapsed)*.33+(run.cargo ? .27 : 0));
-    if(run.done) complete();
+    if(run.done) complete(now);
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.drive(false);else update(performance.now());});
   document.addEventListener('keydown', e => {
@@ -173,6 +178,21 @@ async function startArcade() {
   });
   $('start').addEventListener('click', launch);
   $('again').addEventListener('click', launch);
+  function pollGamepad(now) {
+    if (typeof navigator.getGamepads !== 'function') return;
+    const gamepad = Array.from(navigator.getGamepads() ?? []).find(pad => pad?.connected);
+    const previous = gamepadState;
+    const { dir, state } = readSteer(previous, gamepad?.axes, gamepad?.buttons);
+    gamepadState = state;
+    if (phase === 'run') {
+      if (dir) step(dir);
+      return;
+    }
+    const activation = (state.a && !previous?.a) || (state.start && !previous?.start);
+    if (!activation || document.activeElement === $('pilot')) return;
+    if (phase === 'lobby') $('start').click();
+    else if (phase === 'result' && isResultActivationReady(resultEndedAt, now)) $('again').click();
+  }
   try {
     const { createTrack } = await import('./whitepass-scene.js');
     track = await createTrack($('track'));
@@ -190,6 +210,7 @@ async function startArcade() {
   $('start').textContent = 'Start 60-second run';
   function frame(now) {
     update(now);
+    pollGamepad(now);
     if (!document.hidden) track.draw(now,run,phase,echo?.run);
     requestAnimationFrame(frame);
   }
