@@ -1,6 +1,6 @@
 # Slipstream 60: Whitepass Relay
 
-**Play in the browser:** https://ranggaoscar.github.io/slipstream-60/ · **Second-monitor board:** https://ranggaoscar.github.io/slipstream-60/?view=board
+**Play in the browser:** https://ranggaoscar.github.io/slipstream-60/ · **Second-monitor board:** https://ranggaoscar.github.io/slipstream-60/?view=board  ·  **Demo video:** https://youtu.be/n7AOcq2fEpM
 
 A flight leaves a rival for the next person in line. Fly the original Kestrel W60 over an alpine viaduct: **catch a signal in a blue ring, cross one lane, deliver it through the lime frame**. Each 60-second run follows the same route for everyone at the booth that day. There are no accounts, bots posing as people, or internet services in the game.
 

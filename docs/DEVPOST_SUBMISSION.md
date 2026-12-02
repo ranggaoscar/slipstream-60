@@ -13,7 +13,7 @@ Copy each section into the matching Devpost field. Sections marked **TODO** must
 - Play (browser): https://ranggaoscar.github.io/slipstream-60/
 - Second-monitor leaderboard: https://ranggaoscar.github.io/slipstream-60/?view=board
 - Source (MIT): https://github.com/ranggaoscar/slipstream-60
-- Demo video (YouTube, public): **TODO after upload**
+- Demo video (YouTube, public): https://youtu.be/n7AOcq2fEpM
 
 ## Inspiration
 
