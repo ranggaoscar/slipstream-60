@@ -1,4 +1,4 @@
-"""Black-box Chromium QA. Start node tools/serve-booth.mjs first."""
+"""Historical Chromium QA for baseline a97159e. Current operator entry: whitepass_qa.py."""
 import json
 import os
 from pathlib import Path
@@ -6,6 +6,11 @@ import time
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+if (root / 'src' / 'whitepass-scene.js').is_file():
+    # Keep the original report and screenshots intact on a Whitepass checkout.
+    import runpy
+    runpy.run_path(str(root / 'tests' / 'whitepass_qa.py'), run_name='__main__')
+    raise SystemExit(0)
 evidence = root / 'qa-output'
 evidence.mkdir(exist_ok=True)
 url = os.environ.get('BOOTH_URL', 'http://127.0.0.1:4191/')

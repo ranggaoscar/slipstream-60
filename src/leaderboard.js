@@ -1,4 +1,5 @@
-export const BOARD_KEY = 'slipstream60:scores:v1';
+// Whitepass uses a different scoring model. The old board remains untouched.
+export const BOARD_KEY = 'slipstream60:whitepass:scores:v2';
 const MAX_RECORDS = 60;
 export function dayKey(date = new Date()) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');

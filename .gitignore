@@ -6,3 +6,5 @@ qa-output/
 .air/
 .env*
 *.blend1
+HANDOFF.md
+docs/HANDOFF-*.md

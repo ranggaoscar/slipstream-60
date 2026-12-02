@@ -21,6 +21,7 @@
   .control { color:var(--chalk); background:#0a1e39bf; padding:9px 13px; font-size:.875rem; border:1px solid #e7edf74a; text-decoration:none; border-radius:4px; min-height:44px; display:inline-flex; align-items:center; cursor:pointer; white-space:nowrap; }
   .control:hover { background:#153154; }
   button:focus-visible, a:focus-visible, input:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+  [tabindex="-1"]:focus { outline:none; }
   .sheet { position:absolute; width:min(45%, 595px); top:49%; left:clamp(16px,7vw,132px); transform:translateY(-45%); }
   .edition { display:flex; align-items:center; gap:.65em; margin:0 0 12px; font-size:.8rem; font-weight:700; color:#dce7f7; letter-spacing:.075em; }
   .edition span { display:block; width:22px; height:2px; background:var(--lime); }

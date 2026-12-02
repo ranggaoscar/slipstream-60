@@ -9,7 +9,7 @@ test('all eight course variants remain navigable and do not obstruct the gate', 
   for (let seed = 0; seed < 8; seed++) {
     const course = makeCourse(seed);
     variants.add(course.map(x => x.lane).join(','));
-    assert.ok(course.length > 75);
+    assert.ok(course.length >= 42);
     assert.ok(course.at(-1).at < DURATION);
     course.forEach((e, i) => {
       assert.ok(e.blocked.every(l => l !== e.lane));
@@ -30,9 +30,9 @@ test('streak gates increase score and multiplier is capped', () => {
   const run = new Run(0, 0);
   for (const e of run.course.slice(0, 20)) {
     run.step(Math.sign(e.lane - run.lane));
-    assert.equal(run.advance(e.at * 1000 + 0.01)[0].kind, 'hit');
+    assert.equal(run.advance(e.ms)[0].kind, e.type === 'in' ? 'charge' : 'hit');
   }
-  assert.equal(run.gates, 20); assert.equal(run.bestStreak, 20); assert.equal(multiplier(20), 5);
+  assert.equal(run.gates, 10); assert.equal(run.bestStreak, 10); assert.equal(multiplier(20), 5);
   assert.ok(run.score > 2000);
 });
 test('blocker resets streak and never creates a negative score', () => {

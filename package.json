@@ -9,7 +9,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test tests/game.test.mjs"
+    "test": "node --test tests/game.test.mjs tests/whitepass.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.3.0",
