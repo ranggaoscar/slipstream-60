@@ -1,0 +1,8 @@
+node_modules/
+dist/
+qa-output/
+.idea/
+.junie/
+.air/
+.env*
+*.blend1
